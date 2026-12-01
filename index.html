@@ -116,8 +116,15 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
 #hud .card,#topbar,#score{z-index:2}
 #auraM[hidden]{display:none}
 /* small, bottom right (user, 1 Dec 2026: "too big"); above the touch buttons on phones */
-#auraM{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));width:250px;transform:scale(.55);transform-origin:right bottom}
-@media (pointer:coarse){#auraM{bottom:calc(170px + env(safe-area-inset-bottom,0px))}}
+/* (user, 1 Dec 2026) in the middle at the bottom; when it is full you tap it to fire the ultimate (the round button is gone) */
+#auraM{left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:250px;transform:translateX(-50%) scale(.6);transform-origin:50% 100%}
+@media (pointer:coarse){#auraM{bottom:calc(2px + env(safe-area-inset-bottom,0px))}}
+#ultHit{position:fixed;z-index:3;pointer-events:auto;border:0;padding:0;background:transparent;border-radius:999px;cursor:default;-webkit-tap-highlight-color:transparent}
+#ultHit[hidden]{display:none}
+#ultHit.ready{cursor:pointer;animation:ultReady 1s ease-in-out infinite}
+#ultHit.ready::after{content:"دوس!";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:400 16px/1 var(--rk);color:#ffd23a;text-shadow:0 0 6px #000,0 1px 2px #000}
+@keyframes ultReady{50%{box-shadow:0 0 0 2px #ffd23a,0 0 18px 4px rgba(255,180,0,.75)}}
+#hud.has-meter ~ #kitUlt,body.has-meter #kitUlt{display:none!important}
 .card{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));width:180px;display:grid;gap:4px;justify-items:start}
 #cardP{right:max(16px,env(safe-area-inset-right,0px))}
 #cardC{left:max(16px,env(safe-area-inset-left,0px));justify-items:end}
@@ -600,6 +607,33 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
   .tb{font-size:11px;border-width:2.5px;box-shadow:0 4px 0 var(--tk-ink),0 7px 8px rgba(0,0,0,.3)}
   .tb::after{inset:3px}
 }
+/* ===== touch buttons v3 (user, 1 Dec 2026: "like Mobile Legends", layout A = the square) =====
+   Dark round buttons, a glowing rim in each action's colour, the user's glyphs turned white and glowing, the name under
+   each button, a dark sector + seconds while a button is cooling down (--cd = the part left, data-cd = seconds).
+   Square: خفيفة bottom right, تقيلة left of it, نط above خفيفة, دفاع/تفادي above تقيلة, رمية left of تقيلة, مسك above رمية. */
+#touch{--gv:22px;--mb:calc(26px + env(safe-area-inset-bottom,0px))}
+.tb.cd{opacity:1!important;filter:none!important}
+.tb{background:radial-gradient(circle at 50% 35%,#34405e 0%,#172036 55%,#0a0f1c 100%)!important;border:0;color:#fff;font:400 12px/1 var(--rk);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 10px rgba(0,0,0,.55),0 0 0 2px #0b1020,0 0 0 4px var(--c),0 0 14px 2px var(--c),0 5px 10px rgba(0,0,0,.6);transition:transform .06s}
+.tb::after{content:none}
+.tb::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid rgba(255,255,255,.12);pointer-events:none}
+.tb img,.tb svg{width:50%;height:50%;filter:invert(1) drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 7px var(--c));position:relative;z-index:1}
+.tb svg{filter:drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 7px var(--c))}
+.tb span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 4px #000,0 1px 2px #000}
+.tb.on{transform:scale(.9);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 10px rgba(0,0,0,.55),0 0 0 2px #0b1020,0 0 0 4px var(--c),0 0 22px 6px var(--c)}
+.tb i.cdv{position:absolute;inset:0;border-radius:50%;z-index:2;display:grid;place-items:center;font:400 22px/1 var(--rk);color:#fff;font-style:normal;text-shadow:0 0 6px #000;
+  background:conic-gradient(rgba(5,8,16,.8) 0 calc(var(--cd,0) * 100%),transparent 0 100%);pointer-events:none}
+.tb[data-b="light"]{--c:#ffd23a}.tb[data-b="heavy"]{--c:#ff5a2a}.tb[data-b="jump"]{--c:#35e0a0}.tb[data-b="guard"]{--c:#4fd8ff}.tb[data-b="grab"]{--c:#c08bff}.tb[data-b="shot"]{--c:#ff9f2e}
+.tb[data-b="jump"]{bottom:calc(var(--mb) + var(--s) + var(--gv))}
+.tb[data-b="guard"]{bottom:calc(var(--mb) + var(--s) + var(--gv))}
+.tb[data-b="shot"]{right:calc(var(--mr) + 2 * (var(--s) + var(--g)));bottom:var(--mb)}
+.tb[data-b="grab"]{right:calc(var(--mr) + 2 * (var(--s) + var(--g)));bottom:calc(var(--mb) + var(--s) + var(--gv))}
+.tb[hidden],.tb i.cdv[hidden]{display:none}
+#stick{background:radial-gradient(circle,rgba(20,28,48,.35),rgba(20,28,48,.55));border:0;box-shadow:0 0 0 2px rgba(120,170,255,.55),0 0 14px rgba(80,140,255,.35)}
+#stick::before{border:1.5px solid rgba(160,195,255,.25)}
+#knob{background:radial-gradient(circle at 50% 35%,#dfe9ff,#7aa2ff 60%,#3b5fc4);border:0;box-shadow:0 0 10px #6f9bff}
+#knob::before,#knob::after{content:none}
+@media (max-height:500px){#touch{--gv:18px;--mb:calc(20px + env(safe-area-inset-bottom,0px))}.tb{font-size:11px}.tb span{bottom:-14px}.tb i.cdv{font-size:18px}}
 /* ===== more than two fighters (كله بيضرب في كله): the others' tickets sit in a row on the left ===== */
 .card[hidden]{display:none}
 #foes{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:flex-start}
@@ -962,7 +996,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
     <div class="mshade" aria-hidden="true"></div>
     <!-- the user's key art: five fighters on the left in front of Helwan station -->
     <div class="kart" aria-hidden="true">
-      <img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/keyart.webp" alt="">
+      <img src="assets/ui/keyart.webp" alt="">
       <div class="kart-you" id="kartYou"><span>إنت</span></div>
     </div>
 
@@ -985,10 +1019,10 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
     <section class="mscr v4full" id="sPlay" aria-label="اختار الخناقة" hidden>
       <div class="v4head"><button class="mi v4back" type="button" data-to="main" aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button><h2>اختار الخناقة</h2><i id="modeV"></i></div>
       <div class="mi mpanels" id="modeB" tabindex="0" role="radiogroup" aria-label="الطور">
-          <button type="button" role="radio" class="tier mpanel" data-m="duel" style="--mbg:#efcf0f"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/duel.webp" alt="" loading="lazy"><span class="mp-txt"><b>1 ضد 1</b><small>إنت وهو، واللي يقع في السكة يروح المرج</small></span></button>
-          <button type="button" role="radio" class="tier mpanel" data-m="ffa" style="--mbg:#80c7a9"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/ffa.webp" alt="" loading="lazy"><span class="mp-txt"><b>الفتونة</b><small>كل واحد لنفسه، وآخر واحد واقف ياخد اللقب</small></span></button>
-          <button type="button" role="radio" class="tier mpanel" data-m="tdm" style="--mbg:#ea899f"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/tdm.webp" alt="" loading="lazy"><span class="mp-txt"><b>الحملة</b><small>فريق قصاد فريق، كل وقعة نقطة</small></span></button>
-          <button type="button" role="radio" class="tier mpanel" data-m="elim" style="--mbg:#d4a575"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/elim.webp" alt="" loading="lazy"><span class="mp-txt"><b>جولة عدالة</b><small>روح واحدة في الجولة، وأول فريق يكسب جولتين</small></span></button>
+          <button type="button" role="radio" class="tier mpanel" data-m="duel" style="--mbg:#efcf0f"><img src="assets/ui/modes/duel.webp" alt="" loading="lazy"><span class="mp-txt"><b>1 ضد 1</b><small>إنت وهو، واللي يقع في السكة يروح المرج</small></span></button>
+          <button type="button" role="radio" class="tier mpanel" data-m="ffa" style="--mbg:#80c7a9"><img src="assets/ui/modes/ffa.webp" alt="" loading="lazy"><span class="mp-txt"><b>الفتونة</b><small>كل واحد لنفسه، وآخر واحد واقف ياخد اللقب</small></span></button>
+          <button type="button" role="radio" class="tier mpanel" data-m="tdm" style="--mbg:#ea899f"><img src="assets/ui/modes/tdm.webp" alt="" loading="lazy"><span class="mp-txt"><b>الحملة</b><small>فريق قصاد فريق، كل وقعة نقطة</small></span></button>
+          <button type="button" role="radio" class="tier mpanel" data-m="elim" style="--mbg:#d4a575"><img src="assets/ui/modes/elim.webp" alt="" loading="lazy"><span class="mp-txt"><b>جولة عدالة</b><small>روح واحدة في الجولة، وأول فريق يكسب جولتين</small></span></button>
       </div>
       <div class="v4bar">
         <div class="v4opts">
@@ -1005,7 +1039,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
       </div>
     </section>
     <div class="mcol">
-      <h1 class="logo logo--img" aria-label="عتمان في حلوان"><img class="logo-img" src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/logo.webp" alt=""></h1>
+      <h1 class="logo logo--img" aria-label="عتمان في حلوان"><img class="logo-img" src="assets/ui/logo.webp" alt=""></h1>
       <p class="mtag">اللي يفضل واقف على الرصيف ياخد اللقب.</p>
 
       <section class="mscr" id="sMain" aria-label="القايمة">
@@ -1022,7 +1056,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
           <div class="mi tkt tkt-y tkt-char" id="charB" tabindex="0" role="group" aria-label="شخصيتك" hidden>
             <button type="button" class="tarr" id="charPrev" aria-label="الشخصية اللي قبل"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
             <span class="tkt-body"><small id="charN">شخصيتك</small><b id="charV">عتمان</b></span>
-            <img class="stampimg" src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/badge.webp" alt="">
+            <img class="stampimg" src="assets/ui/badge.webp" alt="">
             <button type="button" class="tarr" id="charNext" aria-label="الشخصية اللي بعد"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
           </div>
         </div>
@@ -1099,7 +1133,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
         <!-- play with people (28 Nov 2026, the user: like PUBG, pick a fight and the game gathers players) -->
         <div id="onQuick">
           <p class="onote">اختار الخناقة، واللعبة تجمعلك ناس من أي حتة.</p>
-          <div class="qmodes" id="qModes"><button type="button" class="qmode" data-m="duel" style="--mbg:#efcf0f"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/duel.webp" alt="" loading="lazy"><span><b>1 ضد 1</b><small>لاعيبين</small></span></button><button type="button" class="qmode" data-m="ffa" style="--mbg:#80c7a9"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/ffa.webp" alt="" loading="lazy"><span><b>الفتونة</b><small>4 لاعيبة</small></span></button><button type="button" class="qmode" data-m="tdm" style="--mbg:#ea899f"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/tdm.webp" alt="" loading="lazy"><span><b>الحملة</b><small>2 ضد 2</small></span></button><button type="button" class="qmode" data-m="elim" style="--mbg:#d4a575"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/modes/elim.webp" alt="" loading="lazy"><span><b>جولة عدالة</b><small>2 ضد 2</small></span></button></div>
+          <div class="qmodes" id="qModes"><button type="button" class="qmode" data-m="duel" style="--mbg:#efcf0f"><img src="assets/ui/modes/duel.webp" alt="" loading="lazy"><span><b>1 ضد 1</b><small>لاعيبين</small></span></button><button type="button" class="qmode" data-m="ffa" style="--mbg:#80c7a9"><img src="assets/ui/modes/ffa.webp" alt="" loading="lazy"><span><b>الفتونة</b><small>4 لاعيبة</small></span></button><button type="button" class="qmode" data-m="tdm" style="--mbg:#ea899f"><img src="assets/ui/modes/tdm.webp" alt="" loading="lazy"><span><b>الحملة</b><small>2 ضد 2</small></span></button><button type="button" class="qmode" data-m="elim" style="--mbg:#d4a575"><img src="assets/ui/modes/elim.webp" alt="" loading="lazy"><span><b>جولة عدالة</b><small>2 ضد 2</small></span></button></div>
           <div class="qbox"><small id="qTitle"></small><b id="qLine"></b><span id="qTime" hidden></span><div class="qslots" id="qSlots"></div></div>
           <button class="mi v4go" type="button" id="qFind">دوّر على خناقة</button>
           <button class="mi v4i v4sm" type="button" id="qCancel" hidden>إلغي</button>
@@ -1162,7 +1196,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
   <!-- first time: your name, then a short practice or skip (user, 28 Nov 2026) -->
   <div id="welcome" hidden>
     <div class="wl-box" id="wlName">
-      <img class="wl-logo" src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/logo.webp" alt="عتمان في حلوان">
+      <img class="wl-logo" src="assets/ui/logo.webp" alt="عتمان في حلوان">
       <h2>نوّرت حلوان!</h2>
       <p>قبل ما تنزل الرصيف، الناس هتعرفك بإيه؟</p>
       <label for="wlIn">اسمك</label>
@@ -1222,11 +1256,12 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
   <div id="touch" dir="ltr" hidden>
     <div id="stick"><div id="knob"></div></div>
     <div id="btns">
-      <button type="button" class="tb" data-b="light"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/icons/light.png" alt=""><span>خفيفة</span></button>
-      <button type="button" class="tb" data-b="heavy"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/icons/heavy.png" alt=""><span>تقيلة</span></button>
-      <button type="button" class="tb" data-b="jump"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/icons/jump.png" alt=""><span>نط</span></button>
-      <button type="button" class="tb" data-b="guard" aria-label="دفاع: دوسة سريعة تفادي، ودوسة طويلة دفاع"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/icons/guard.png" alt=""><span>دفاع</span></button>
-      <button type="button" class="tb" data-b="grab"><img src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/icons/grab.png" alt=""><span>مسك</span></button>
+      <button type="button" class="tb" data-b="light"><img src="assets/ui/icons/light.png" alt=""><span>خفيفة</span></button>
+      <button type="button" class="tb" data-b="heavy"><img src="assets/ui/icons/heavy.png" alt=""><span>تقيلة</span></button>
+      <button type="button" class="tb" data-b="jump"><img src="assets/ui/icons/jump.png" alt=""><span>نط</span></button>
+      <button type="button" class="tb" data-b="guard" aria-label="دفاع: دوسة سريعة تفادي، ودوسة طويلة دفاع"><img src="assets/ui/icons/guard.png" alt=""><span>دفاع</span></button>
+      <button type="button" class="tb" data-b="grab"><img src="assets/ui/icons/grab.png" alt=""><span>مسك</span></button>
+      <button type="button" class="tb" data-b="shot"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34c6-14 18-22 34-22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><rect x="30" y="6" width="14" height="10" rx="2" fill="#fff" transform="rotate(-18 37 11)"/><path d="M4 42h10M6 37h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span>رمية</span></button>
     </div>
   </div>
 
@@ -1236,7 +1271,7 @@ kbd{font:600 11px ui-monospace,monospace;background:var(--chalk);color:var(--sig
       <div class="tkt rticket">
         <div class="rprint"><span>لقب · خط 1 · حلوان</span><span>رقم 0001</span></div>
         <div class="rtitle">عتمان الحقيقي هو</div>
-        <img class="rbadge" src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/badge.webp" alt="">
+        <img class="rbadge" src="assets/ui/badge.webp" alt="">
         <div id="rName"></div>
         <p id="rSub"></p>
         <p id="rPts" class="rpts"></p>
@@ -1863,11 +1898,11 @@ function signText(g, txt, x, y, size, color) { g.font = `800 ${size}px ${SIGN}`;
 // our round metro mark (the user's badge): drawn into sign textures once it loads, and as a texture for pole signs
 const badgeImg = new Image();
 badgeImg.onload = () => fontRedraws.forEach(f => f());
-badgeImg.crossOrigin = 'anonymous'; badgeImg.src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/badge.webp';   // CDN-served: must stay drawable into the sign canvases
+badgeImg.crossOrigin = 'anonymous'; badgeImg.src = 'assets/ui/badge.webp';   // CDN-served: must stay drawable into the sign canvases
 const badgeOk = () => badgeImg.complete && badgeImg.naturalWidth > 0;
 let badgeTex = null;
 function badgePole(x, z, h, r) {
-  if (!badgeTex) badgeTex = new THREE.TextureLoader().load('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/badge.webp');
+  if (!badgeTex) badgeTex = new THREE.TextureLoader().load('assets/ui/badge.webp');
   const g = new THREE.Group();
   const pole = mesh(cyl(r * 0.09, r * 0.11, h, 14), steelM(BLUE, 0.4, 0.55)); pole.position.y = h / 2; g.add(pole);
   const collar = mesh(cyl(r * 0.14, r * 0.14, 0.3, 14), steelM(0xc0c6cc, 0.4, 0.7)); collar.position.y = h - 0.1; g.add(collar);
@@ -2084,7 +2119,7 @@ function buildStation() {
   // so the white paper vanishes and the wall shows through the worn paint (tools/wall-ads.py whitens paper + wear);
   // lit like the wall (Lambert) so it darkens with it
   const adLd = new THREE.TextureLoader(), AD_W = 3.7;
-  const plasterTex = adLd.load('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/ads/plaster.webp');
+  const plasterTex = adLd.load('assets/ui/ads/plaster.webp');
   plasterTex.anisotropy = maxAniso;
   ADS.forEach(([k, x], i) => {
     const place = (t, w, h, cut) => {
@@ -2099,7 +2134,7 @@ function buildStation() {
       scene.add(p);
     };
     const old = () => place(adTex[k] || (adTex[k] = wallAdTex(k, 7 + i * 13)), 5.0, 2.0, true);
-    adLd.load('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/ads/' + k + '.webp', t => {
+    adLd.load('assets/ui/ads/' + k + '.webp', t => {
       t.anisotropy = maxAniso;
       place(t, AD_W, AD_W * t.image.height / t.image.width, false);
     }, undefined, old);
@@ -2458,7 +2493,8 @@ function propModel(g, p) {
   const w = new THREE.Group(); w.add(m); return w;
 }
 async function loadProps() {
-  const get = n => glbGet('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/' + n + '.glb').then(g => propModel(g, PROPS[n])).catch(() => null);
+  const get = n => glbGet('assets/models/web/' + n + '.glb').then(g => propModel(g, PROPS[n])).catch(() => null);
+  if (KIT_ON) glbGet('assets/models/web/rashida.glb').then(g => { RASHIDA = propModel(g, { len: 1.35, yaw: Math.PI / 2 }); }).catch(() => {});   // رشيدة for أبو البكارير's ultimate
   const [tuk, bus, kiosk] = await Promise.all([get('tuktuk'), get('microbus'), get('kiosk')]);
   if (tuk && ambient.tuk) {
     ambient.tuk.children.slice().forEach(c => ambient.tuk.remove(c)); ambient.tuk.add(tuk);
@@ -2481,7 +2517,7 @@ async function loadProps() {
 // car). Four of them, the last one turned round so there is a cab at each end, laid out over the same length as
 // the old train (TRAIN_LEN, which the knock-out check uses). The head-lamp glows stay.
 async function loadTrainModel() {
-  let g; try { g = await glbGet('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/metro-car.glb'); } catch (e) { return; }
+  let g; try { g = await glbGet('assets/models/web/metro-car.glb'); } catch (e) { return; }
   // the model's ends are rounded: a small overlap (GAP < 0) closes the gap between cars (user, 28 Nov 2026)
   const N = 4, GAP = -0.55, CL = (TRAIN_LEN - GAP * (N - 1)) / N, H = 3.5, W = 2.8, RAIL = PIT_Y + 0.27;
   const proto = g.scene;
@@ -2508,12 +2544,12 @@ async function loadTrainModel() {
 // station's ticket machines and turnstiles under the gate. All decoration, outside the fight. ----
 const personTexes = {};
 function personTex(f) {
-  if (!personTexes[f]) { const t = personTexes[f] = new THREE.TextureLoader().load('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/people/tex/' + f); t.encoding = THREE.LinearEncoding; t.flipY = true; t.anisotropy = 4; }
+  if (!personTexes[f]) { const t = personTexes[f] = new THREE.TextureLoader().load('assets/models/people/tex/' + f); t.encoding = THREE.LinearEncoding; t.flipY = true; t.anisotropy = 4; }
   return personTexes[f];
 }
 const PEOPLE = ['Male_Adult_01', 'Female_Adult_01', 'Male_Adult_05', 'Female_Adult_05', 'Male_Adult_09', 'Female_Adult_09'];
 async function loadStreetLife() {
-  const cars = await Promise.all(['car-taxi', 'car-car1', 'car-suv', 'car-car2'].map(n => glbGet('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/game/cars/' + n + '.glb').catch(() => null)));
+  const cars = await Promise.all(['car-taxi', 'car-car1', 'car-suv', 'car-car2'].map(n => glbGet('assets/models/game/cars/' + n + '.glb').catch(() => null)));
   cars.forEach((g, i) => {
     if (!g) return;
     const m = g.scene; m.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -2523,7 +2559,7 @@ async function loadStreetLife() {
     w.position.set(-50 + i * 27, 0, STREET.lanes[lane]);
     scene.add(w); ambient.veh.push({ w, lane, v: 8 + i * 1.3, bob: 0, rot0: Math.PI / 2 });
   });
-  const ppl = await Promise.all(PEOPLE.map(n => glbGet('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/people/' + n + '.glb').catch(() => null)));
+  const ppl = await Promise.all(PEOPLE.map(n => glbGet('assets/models/people/' + n + '.glb').catch(() => null)));
   const W1 = STREET.walk1, W2 = STREET.walk2;
   const spots = [   // [x, z, walking speed (0 = standing), direction]
     [-30, W1 + 0.4, 1.25, 1], [12, W1 - 0.3, 1.1, -1], [34, W1 + 0.2, 1.3, -1], [-8, W1 - 0.5, 1.15, 1], [22, W1 + 0.5, 1.2, 1],
@@ -2557,7 +2593,7 @@ async function loadStreetLife() {
 }
 function loadBuildings() {
   const ld = new THREE.TextureLoader();
-  return Promise.all(BUILDINGS.map(b => new Promise(ok => ld.load('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/bld/' + b.f + '.webp', t => ok({ ...b, t }), undefined, () => ok(null)))))
+  return Promise.all(BUILDINGS.map(b => new Promise(ok => ld.load('assets/ui/bld/' + b.f + '.webp', t => ok({ ...b, t }), undefined, () => ok(null)))))
     .then(list => placeBuildings(list.filter(Boolean)));
 }
 function placeBuildings(list) {
@@ -3035,33 +3071,33 @@ const NOGUARD = KIT_ON && !GLB_Q.has('guard');
 const CHARS = [
   // cape: 'remove' drops the Meshy cape (cape-fix.js); null leaves the mesh as it is
   // art: where this fighter's head is in the menu key art (assets/ui/keyart.webp), in % of the picture
-  { id: 'otman', n: 'عتمان', note: 'خوذة صفرا', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/otman.glb', wpn: 'shoma', toss: 'sling', badge: { x: 0, y: 1.29, r: 0.08 }, cape: 'remove', art: { x: 27.6, y: 29 } },
-  { id: 'kofeyya', n: 'بطل السيدة زينب', note: 'كوفية وجاكيت ترينج وكروكس أحمر', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/kofeyya-m71u.glb', smooth: true, lite: true, wpn: 'khayazan', toss: 'brick', cape: null, art: { x: 35.6, y: 26 } },
-  { id: 'karate', n: 'كابتن كراتيه', note: 'بدلة كراتيه وحزام أسود', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/karate.glb', wpn: 'nunchaku', toss: 'brick', cape: null, art: { x: 18.5, y: 34 } },
-  { id: 'robin', n: 'روبن عبود', note: 'كابيشون وقناع وحزام ع', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/robin.glb', wpn: 'pipe', toss: 'sling', cape: null, art: { x: 7, y: 33 } },
-  { id: 'satohy', n: 'سطوحي', note: 'عمة حمرا وشال منقّط', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/satohy.glb', wpn: 'zaffa', toss: 'brick', cape: null, art: { x: 47.5, y: 33 } },
+  { id: 'otman', n: 'عتمان', note: 'خوذة صفرا', src: 'assets/models/web/otman.glb', wpn: 'shoma', toss: 'sling', badge: { x: 0, y: 1.29, r: 0.08 }, cape: 'remove', art: { x: 27.6, y: 29 } },
+  { id: 'kofeyya', n: 'بطل السيدة زينب', note: 'كوفية وجاكيت ترينج وكروكس أحمر', src: 'assets/models/web/kofeyya-m71u.glb', smooth: true, lite: true, wpn: 'khayazan', toss: 'brick', cape: null, art: { x: 35.6, y: 26 } },
+  { id: 'karate', n: 'كابتن كراتيه', note: 'بدلة كراتيه وحزام أسود', src: 'assets/models/web/karate.glb', wpn: 'nunchaku', toss: 'brick', cape: null, art: { x: 18.5, y: 34 } },
+  { id: 'robin', n: 'روبن عبود', note: 'كابيشون وقناع وحزام ع', src: 'assets/models/web/robin.glb', wpn: 'pipe', toss: 'sling', cape: null, art: { x: 7, y: 33 } },
+  { id: 'satohy', n: 'سطوحي', note: 'عمة حمرا وشال منقّط', src: 'assets/models/web/satohy.glb', wpn: 'zaffa', toss: 'brick', cape: null, art: { x: 47.5, y: 33 } },
   // lock: 'premium' = only by buying it, 'ramadan' = earned in Ramadan (lockOf)
-  { id: 'ankh', n: 'العنخ', note: 'فرعون ملفوف بالكتان', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/ankh.glb', wpn: 'was', toss: 'linen', cape: null, apron: { x: 0.22, y0: 0.4, y1: 1.06, z: 0.085 }, lock: 'premium' },
-  { id: 'abubakarir', n: 'أبو البكارير', note: 'جلابية وصديري وشنطة جلد', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/abubakarir.glb', wpn: 'broom', toss: 'sling', cape: null, lock: 'ramadan' },
-  { id: 'abushogy', n: 'أبو شوجي', note: 'أسد أبيض بجلابية سودا', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/abushogy.glb', wpn: 'studded', toss: 'brick', cape: null },
-  { id: 'arees', n: 'عريس الجنة', note: 'كاب وصديري منفوخ وجينز مقطع', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/arees.glb', wpn: 'sangah', toss: 'bottle', cape: null },
-  { id: 'afaf', n: 'مدام عفاف', note: 'موظفة المعاشات: شنطة جلد وكارنيه', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/afaf.glb', wpn: 'bag', toss: 'stamp', cape: null },
-  { id: 'feminist', n: 'سوبر فيمنست', note: 'بدلة حمرا وسودا وبوت أحمر', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/feminist.glb', wpn: 'redbo', toss: 'sling', cape: null },
+  { id: 'ankh', n: 'العنخ', note: 'فرعون ملفوف بالكتان', src: 'assets/models/web/ankh.glb', wpn: 'was', toss: 'linen', cape: null, apron: { x: 0.22, y0: 0.4, y1: 1.06, z: 0.085 }, lock: 'premium' },
+  { id: 'abubakarir', n: 'أبو البكارير', note: 'جلابية وصديري وشنطة جلد', src: 'assets/models/web/abubakarir.glb', wpn: 'broom', toss: 'sling', cape: null, lock: 'ramadan' },
+  { id: 'abushogy', n: 'أبو شوجي', note: 'أسد أبيض بجلابية سودا', src: 'assets/models/web/abushogy.glb', wpn: 'studded', toss: 'brick', cape: null },
+  { id: 'arees', n: 'عريس الجنة', note: 'كاب وصديري منفوخ وجينز مقطع', src: 'assets/models/web/arees.glb', wpn: 'sangah', toss: 'bottle', cape: null },
+  { id: 'afaf', n: 'مدام عفاف', note: 'موظفة المعاشات: شنطة جلد وكارنيه', src: 'assets/models/web/afaf.glb', wpn: 'bag', toss: 'stamp', cape: null },
+  { id: 'feminist', n: 'سوبر فيمنست', note: 'بدلة حمرا وسودا وبوت أحمر', src: 'assets/models/web/feminist.glb', wpn: 'redbo', toss: 'sling', cape: null },
   // added 24 Nov 2026: pictures from Flow / ChatGPT -> Meshy (design/new-fighters/, meshy-tasks.md); weapons and throws are my picks
-  { id: 'zombie', n: 'علي الزومبي', note: 'نص نايم وشبشب في رجل واحدة', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/zombie.glb', wpn: 'pillow', toss: 'pillow', cape: null },
-  { id: 'arbawy', n: 'العرباوي', note: 'شماغ وعباية وبر على الكتف', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/arbawy.glb', wpn: 'camelstick', toss: 'brick', cape: null },
-  { id: 'khott', n: 'خط الصعيد', note: 'عمة بيضا وشنب مبروم وشال صوف', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/khott.glb', wpn: 'rifle', toss: 'gun', cape: null },
-  { id: 'hanouty', n: 'الحنوتي', note: 'جلابية مغبرة ومفاتيح وفانوس', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/hanouty.glb', wpn: 'shovel', toss: 'brick', cape: null },
-  { id: 'baz', n: 'باز لا يطير', note: 'بدلة فضاء سودا في أصفر وجناحين صغيرين', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/baz.glb', wpn: 'hose', toss: 'sling', cape: null },
-  { id: 'gorilla', n: 'غوريلا الحفلات', note: 'بدلة غوريلا بتاعة الأفراح', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/gorilla.glb', wpn: 'balloon', toss: 'brick', cape: null, lift: 1.3 },
-  { id: 'panda', n: 'باندا الحفلات', note: 'بدلة باندا منفوخة', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/panda.glb', wpn: 'horn', toss: 'sling', cape: null },
-  { id: 'khafif', n: 'كابتن خفيف', note: 'طقم برتقالي وشارة كابتن وصفارة', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/khafif.glb', wpn: 'flag', toss: 'ball', cape: null },
-  { id: 'madiha', n: 'مديحة التنين', note: 'جاكيت تنين ورينج لايت', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/madiha.glb', wpn: 'selfie', toss: 'sling', cape: null },
-  { id: 'sally', n: 'سالي خنافس', note: 'عباية خنافس دهبي ومبخرة', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/sally.glb', wpn: 'censer', toss: 'incense', cape: null },
-  { id: 'temsah', n: 'تمساح النيل', note: 'بدلة تمساح وحزام نوبي', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/temsah.glb', wpn: 'oar', toss: 'brick', cape: null },
-  { id: 'koky', n: 'سوبر كوكي', note: 'بدلة كتكوت صفرا وبوت رجلين فرخة', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/koky.glb', wpn: 'ladle', toss: 'egg', cape: null },
-  { id: 'amsha', n: 'العمشة', note: 'عباية سودا وعين سودا', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/amsha.glb', wpn: 'knotstick', toss: 'amulet', cape: null },
-  { id: 'saalouk', n: 'صعلوك الغية', note: 'بالطو مرقع وحمامة على كتفه', src: 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/saalouk.glb', wpn: 'cane', toss: 'brick', cape: null },
+  { id: 'zombie', n: 'علي الزومبي', note: 'نص نايم وشبشب في رجل واحدة', src: 'assets/models/web/zombie.glb', wpn: 'pillow', toss: 'pillow', cape: null },
+  { id: 'arbawy', n: 'العرباوي', note: 'شماغ وعباية وبر على الكتف', src: 'assets/models/web/arbawy.glb', wpn: 'camelstick', toss: 'brick', cape: null },
+  { id: 'khott', n: 'خط الصعيد', note: 'عمة بيضا وشنب مبروم وشال صوف', src: 'assets/models/web/khott.glb', wpn: 'rifle', toss: 'gun', cape: null },
+  { id: 'hanouty', n: 'الحنوتي', note: 'جلابية مغبرة ومفاتيح وفانوس', src: 'assets/models/web/hanouty.glb', wpn: 'shovel', toss: 'brick', cape: null },
+  { id: 'baz', n: 'باز لا يطير', note: 'بدلة فضاء سودا في أصفر وجناحين صغيرين', src: 'assets/models/web/baz.glb', wpn: 'hose', toss: 'sling', cape: null },
+  { id: 'gorilla', n: 'غوريلا الحفلات', note: 'بدلة غوريلا بتاعة الأفراح', src: 'assets/models/web/gorilla.glb', wpn: 'balloon', toss: 'brick', cape: null, lift: 1.3 },
+  { id: 'panda', n: 'باندا الحفلات', note: 'بدلة باندا منفوخة', src: 'assets/models/web/panda.glb', wpn: 'horn', toss: 'sling', cape: null },
+  { id: 'khafif', n: 'كابتن خفيف', note: 'طقم برتقالي وشارة كابتن وصفارة', src: 'assets/models/web/khafif.glb', wpn: 'flag', toss: 'ball', cape: null },
+  { id: 'madiha', n: 'مديحة التنين', note: 'جاكيت تنين ورينج لايت', src: 'assets/models/web/madiha.glb', wpn: 'selfie', toss: 'sling', cape: null },
+  { id: 'sally', n: 'سالي خنافس', note: 'عباية خنافس دهبي ومبخرة', src: 'assets/models/web/sally.glb', wpn: 'censer', toss: 'incense', cape: null },
+  { id: 'temsah', n: 'تمساح النيل', note: 'بدلة تمساح وحزام نوبي', src: 'assets/models/web/temsah.glb', wpn: 'oar', toss: 'brick', cape: null },
+  { id: 'koky', n: 'سوبر كوكي', note: 'بدلة كتكوت صفرا وبوت رجلين فرخة', src: 'assets/models/web/koky.glb', wpn: 'ladle', toss: 'egg', cape: null },
+  { id: 'amsha', n: 'العمشة', note: 'عباية سودا وعين سودا', src: 'assets/models/web/amsha.glb', wpn: 'knotstick', toss: 'amulet', cape: null },
+  { id: 'saalouk', n: 'صعلوك الغية', note: 'بالطو مرقع وحمامة على كتفه', src: 'assets/models/web/saalouk.glb', wpn: 'cane', toss: 'brick', cape: null },
 ];
 // test only (not used on the public page unless ?hd is in the address): the new high-detail بطل السيدة زينب
 const LITE = !GLB_Q.has('full') && (GLB_Q.has('lite') || (window.matchMedia && matchMedia('(pointer: coarse)').matches));
@@ -3084,15 +3120,15 @@ function hdPump() {
     GLB.hd[ch.id] = 2; hdBusy = false; hdPump();
   };
   img.onerror = () => { hdBusy = false; hdPump(); };
-  img.src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/hd/' + ch.id + '.webp';
+  img.src = 'assets/models/hd/' + ch.id + '.webp';
 }
-if (GLB_Q.has('hd')) { CHARS[1].src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/kofeyya-hd.glb'; CHARS[1].smooth = true; CHARS[1].lite = false; }
+if (GLB_Q.has('hd')) { CHARS[1].src = 'assets/models/web/kofeyya-hd.glb'; CHARS[1].smooth = true; CHARS[1].lite = false; }
 // ?hy: بطل السيدة زينب made with Hunyuan 3D (80k triangles, test only, 24 Nov 2026), rigged by Meshy
-if (GLB_Q.has('hy')) CHARS[1].src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/kofeyya-hy.glb';
+if (GLB_Q.has('hy')) CHARS[1].src = 'assets/models/web/kofeyya-hy.glb';
 // ?m71: بطل السيدة زينب made again on Meshy at its top settings (7.1, Ultra geometry 4k, 4K texture, 80k triangles; test only, 24 Nov 2026)
 // since 28 Nov 2026 that model IS the fighter (user: "put the best quality one"); ?oldkof brings back the 15k one
-if (GLB_Q.has('oldkof')) { CHARS[1].src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/kofeyya.glb'; CHARS[1].smooth = false; CHARS[1].lite = false; }
-if (GLB_Q.has('m71')) { CHARS[1].src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/kofeyya-m71u.glb'; CHARS[1].smooth = true; }   // (Meshy's remesh comes faceted: smooth its normals)
+if (GLB_Q.has('oldkof')) { CHARS[1].src = 'assets/models/web/kofeyya.glb'; CHARS[1].smooth = false; CHARS[1].lite = false; }
+if (GLB_Q.has('m71')) { CHARS[1].src = 'assets/models/web/kofeyya-m71u.glb'; CHARS[1].smooth = true; }   // (Meshy's remesh comes faceted: smooth its normals)
 const GLB = { on: !GLB_Q.has('proc'), h: 2.1, srcH: 1.8, models: {}, clips: {}, ready: false, loading: {}, failed: {}, hd: {}, allIn: false };
 // the CPU's (or the online friend's) character, an index into CHARS
 let cpuChar = 1;
@@ -3239,15 +3275,15 @@ function lockOf(i) {
 }
 async function loadGlb() {
   // kept next to the game (a second CDN was one more slow or blocked host before anything showed)
-  await Promise.all(['https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/js/GLTFLoader.js', 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/js/meshopt_decoder.js'].map(loadScript));
-  await loadScript('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/js/SkeletonUtils.js');
+  await Promise.all(['assets/js/GLTFLoader.js', 'assets/js/meshopt_decoder.js'].map(loadScript));
+  await loadScript('assets/js/SkeletonUtils.js');
   const ld = new THREE.GLTFLoader();
   // the fighters are packed with gltfpack (tools/pack-models.sh): ~1/3 smaller, moves ~5x
   await MeshoptDecoder.ready; ld.setMeshoptDecoder(MeshoptDecoder);
   glbGet = u => new Promise((ok, no) => ld.load(u, ok, undefined, no));
   // the menu waits only for the moves, your fighter and one opponent; the rest come in behind
   if (cpuChar === sel.char || cpuChar >= CHARS.length) cpuChar = sel.char === 0 ? 1 : 0;
-  const [moves, kitMoves] = await Promise.all([glbGet('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/moves.glb'), KIT_ON ? glbGet('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/models/web/kit-moves.glb') : null, loadChar(sel.char), loadChar(cpuChar)]);
+  const [moves, kitMoves] = await Promise.all([glbGet('assets/models/web/moves.glb'), KIT_ON ? glbGet('assets/models/web/kit-moves.glb') : null, loadChar(sel.char), loadChar(cpuChar)]);
   if (kitMoves) moves.animations.push(...kitMoves.animations);   // ?kit: the 15 moves bought for the five test fighters (same skeleton)
   // the clips were made on Otman's skeleton and also carry his bone lengths (every bone's position);
   // played on a fighter with other proportions they dragged his head points ~20 cm (Robin's warped
@@ -3806,7 +3842,7 @@ function swingBone(bone, from, cur, want) {
 }
 function plantFeet(f, r, dt, sp) {
   if (!r.feet) return;
-  const s = f.state, stand = f.onGround && !f.dance && ((s === 'idle' && sp <= 0.6) || s === 'guard' || s === 'holding' || s === 'dizzy');
+  const s = f.state, stand = f.onGround && !f.dance && !f.deadPose && ((s === 'idle' && sp <= 0.6) || s === 'guard' || s === 'holding' || (s === 'dizzy' && !(r.glb && r.glb.actions.dizzy)));
   r.ikW = stand ? Math.min(1, r.ikW + dt * 8) : Math.max(0, r.ikW - dt * 12);
   if (r.ikW <= 0) return;
   r.root.updateMatrixWorld(true);
@@ -3852,7 +3888,9 @@ function placeBadge(r) {
 function glbAnim(f, r, dt, sp) {
   const G = r.glb, s = f.state;
   let clip = 'Combat_Stance', t = null, key = s, rate = 1;
-  if (s === 'attack' && f.atk) {
+  if (f.deadPose && G.actions[f.deadPose]) {   // (user, 1 Dec 2026) the result screen: the losers fall down dead and stay there
+    clip = f.deadPose; key = 'dead'; t = Math.min(G.actions[clip].getClip().duration - 0.04, G.ot);
+  } else if (s === 'attack' && f.atk) {
     const cm = CLIP_MOVE[f.atk.name], m = f.atk.m, x = f.atk.t;
     const a0 = cm.start || 0, hitT = (m.act[0] + m.act[1]) / 2;
     clip = f.atk.clip || cm.c; key = f.atk;
@@ -3861,7 +3899,7 @@ function glbAnim(f, r, dt, sp) {
   } else if (s === 'guard') { clip = 'Block1'; t = 1.1; }
   else if (s === 'holding') { clip = 'Left_Jab_from_Guard'; t = 0.55; }
   else if (s === 'grabbed') { clip = 'Face_Punch_Reaction'; t = 0.35; }
-  else if (s === 'dizzy') { clip = 'Face_Punch_Reaction'; t = 0.9; }
+  else if (s === 'dizzy') { if (G.actions.dizzy) { clip = 'dizzy'; key = 'dizzy'; } else { clip = 'Face_Punch_Reaction'; t = 0.9; } }   // (user, 1 Dec 2026: dazed like Mortal Kombat before the finish; text-to-motion clip)
   else if (s === 'hitstun') { clip = 'Face_Punch_Reaction'; key = 'hit' + f.lastHitT; t = Math.min(1.5, G.ot * 1.6); }
   else if (s === 'ko') { clip = 'Knock_Down'; t = Math.min(2.4, 0.1 + G.ot * 1.4); }
   else if (s === 'dodge' && f.onGround) {
@@ -4081,7 +4119,7 @@ const Music = {
     for (const k of ['menu', 'fight']) {
       try {
         const a = new Audio();
-        a.loop = true; a.preload = k === 'menu' ? 'auto' : 'none'; a.volume = 0; a.src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/' + k + '.mp3';
+        a.loop = true; a.preload = k === 'menu' ? 'auto' : 'none'; a.volume = 0; a.src = 'assets/' + k + '.mp3';
         this.tracks[k] = a;
       } catch (e) {}
     }
@@ -4597,6 +4635,7 @@ font:700 13px 'Rakkas',serif;color:#14110c;box-shadow:0 0 18px #ffc21a;z-index:3
     if (NOGUARD) {   // (test) no grab button; the shield button only dodges; the help line says so, and E for the ultimate
       const gb = document.querySelector('.tb[data-b="grab"]'); if (gb) gb.hidden = true;
       const sb = document.querySelector('.tb[data-b="guard"] span'); if (sb) sb.textContent = 'تفادي';
+      const gi = document.querySelector('.tb[data-b="guard"] img'); if (gi) gi.src = 'assets/ui/icons/dodge.png';
       const h = $('#help'); if (h) h.innerHTML = 'تحرك بالأسهم <kbd>← →</kbd> · نط <kbd>Space</kbd> · خفيفة <kbd>Z</kbd> · تقيلة <kbd>X</kbd> · رمية <kbd>V</kbd> · تفادي <kbd>Shift</kbd> · ألتميت <kbd>E</kbd>';
     }
     kitBtn = document.createElement('button'); kitBtn.id = 'kitUlt'; kitBtn.type = 'button'; kitBtn.textContent = 'ألتميت'; kitBtn.hidden = true;
@@ -4751,7 +4790,7 @@ background:linear-gradient(90deg,transparent,var(--uc) 18%,var(--uc) 70%,transpa
   }
   const c = '#' + hex.toString(16).padStart(6, '0'), id = f.rig && f.rig.cid;
   ultOv.style.setProperty('--uc', c);
-  const img = ultOv.querySelector('img'); img.hidden = !id; if (id) img.src = 'https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/chars/' + id + '-c.webp';
+  const img = ultOv.querySelector('img'); img.hidden = !id; if (id) img.src = 'assets/ui/chars/' + id + '-c.webp';
   ultOv.querySelector('b').textContent = name; ultOv.querySelector('i').textContent = f === P ? 'إنت · ' + f.name : f.name;
   ultOv.classList.remove('on'); void ultOv.offsetWidth; ultOv.classList.add('on');
 }
@@ -5133,7 +5172,8 @@ const ULTS = {
         G.g.visible = true; G.run += dt;
         G.g.position.x += G.dir * 14 * dt;
         G.g.userData.legs.forEach((l, i) => { l.rotation.z = Math.sin(G.run * 22 + i * Math.PI / 2) * 0.7; });
-        G.g.position.y = G.t.pos.y * 0 + Math.abs(Math.sin(G.run * 22)) * 0.08;
+        G.g.position.y = G.t.pos.y * 0 + Math.abs(Math.sin(G.run * 22)) * (G.g.userData.model ? 0.14 : 0.08);
+        if (G.g.userData.model) G.g.userData.model.rotation.z = G.hit ? -0.35 : Math.sin(G.run * 22) * 0.12;   // rocking as she gallops, head down to butt
         if (Math.random() < 0.5) puff(G.g.position.x - G.dir * 0.5, 0.1, G.g.position.z, 0xb9b2a2, 0.4, 0.4, 0, 0.5, 0);
         if (!G.hit && Math.abs(G.g.position.x - G.t.pos.x) < 0.8) {
           G.hit = true; SFX.brk();
@@ -5454,6 +5494,9 @@ const ULTS = {
       a.mt = Math.min(1, a.mt + dt / 0.32); const e = 1 - (1 - a.mt) * (1 - a.mt);
       f.pos.set(a.from.x + (a.to.x - a.from.x) * e, a.from.y + (a.to.y - a.from.y) * e + Math.sin(Math.PI * e) * 0.6 + Math.sin(a.t * 18) * 0.05, a.from.z + (a.to.z - a.from.z) * e); f.vel.set(0, 0, 0);
       if (f.pos.y > 0.4) emitLocal(tmpV.set(f.pos.x, f.pos.y + 0.3, f.pos.z), 0xffd21a, 1, 1, 0.2, 0.2, 0);   // little wings working hard
+      // (user, 1 Dec 2026: "he stands while flying; make him really fly, like Superman") flat in the air, one arm out in front
+      const flying = f.pos.y > 0.7; f.flyPitch = (f.flyPitch || 0) + ((flying ? 1.32 : 0) - (f.flyPitch || 0)) * Math.min(1, dt * 7);
+      if (flying) { a.clip = 'Thrust_Slash'; a.clipT = 0.8; } else { a.clip = 'Walk_Forward_While_Shooting_inplace'; }
       const t = a.foes[a.i];
       if (t) { f.face = Math.atan2(t.pos.x - f.pos.x, t.pos.z - f.pos.z);
         if (a.mt >= 1 && !a.fired) { a.fired = true;
@@ -5464,7 +5507,7 @@ const ULTS = {
           SFX.whoosh && SFX.whoosh(); } }
       if (a.i >= a.foes.length && a.mt >= 1) { f.pos.copy(a.home); a.t = Math.max(a.t, a.m.dur); }
     },
-    end(f, a) { if (a.home && a.foes) { f.pos.copy(a.home); f.vel.set(0, 0, 0); } },
+    end(f, a) { f.flyPitch = 0; if (a.home && a.foes) { f.pos.copy(a.home); f.vel.set(0, 0, 0); } },
   },
   // ---- باندا الحفلات: «الزمارة». A disco ball drops over him, the lights go party colours, confetti rains, and he
   // blows a giant party horn: ring after ring of sound rolls out in front of him and blows everyone there away.
@@ -6141,7 +6184,12 @@ function ultMummy(t, life) {
   });
 }
 // رشيدة: a white goat with a brown head, horns and a beard, legs that run
+// رشيدة as a Meshy model (user, 1 Dec 2026: an original white goat in a Nubian cap, no horns; Meshy can't rig animals, so
+// she is a still model that runs by bouncing and rocking). Loaded in loadProps, only for the ultimates test; the code goat
+// below stays as the stand-in until she has loaded.
+let RASHIDA = null;
 function makeGoat() {
+  if (RASHIDA) { const g = new THREE.Group(), m = RASHIDA.clone(); g.add(m); g.userData = { legs: [], model: m }; return g; }   // her nose points +x, like the code goat
   const g = new THREE.Group(), white = L({ color: 0xf1ebe0 }), brown = L({ color: 0x8a5a36 }), horn = L({ color: 0x6d6458 }), legs = [];
   const body = new THREE.Mesh(box(0.95, 0.5, 0.42), white); body.position.y = 0.75; g.add(body);
   const neck = new THREE.Mesh(box(0.22, 0.35, 0.22), white); neck.position.set(0.48, 0.98, 0); neck.rotation.z = -0.5; g.add(neck);
@@ -6234,7 +6282,8 @@ function laserFor(t) {
 }
 // once a frame (from kitFrame): effects, auras, the run of each ultimate's end, the train rush, test refills
 let kitDarkMax = 1.8;
-const ULT_TIME = 45;   // seconds from empty to ready (user, 1 Dec 2026: by time only)
+const ULT_TIME = 45;   // seconds from empty to ready, by time alone
+const ULT_HIT = 0.15;  // meter points per point of damage you land: a 10% hit ≈ 0.7 s sooner (user: "a tiny bit faster")
 function ultFrame(dt) {
   ufxTick(dt);
   for (let i = ultFly.length - 1; i >= 0; i--) {   // the victims of a big hit leave sparks behind them as they fly
@@ -6266,13 +6315,19 @@ if (KIT_ON && !GLB_Q.has('noaura')) {
     if (window.AuraClash) window.AuraClash.muted = true;   // the game has its own sounds
     auraM = document.createElement('aura-meter'); auraM.id = 'auraM'; auraM.setAttribute('label', 'الألتميت');
     el.hud.append(auraM);
+    const hit = document.createElement('button'); hit.id = 'ultHit'; hit.type = 'button'; hit.setAttribute('aria-label', 'الألتميت'); auraM._hit = hit;
+    hit.addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'fight' && P.ult >= 100) P.ctrl.ult = true; });
+    document.body.append(hit); document.body.classList.add('has-meter');
   }).catch(e => console.warn('aura meters', e));
 }
 function auraFrame() {
   if (!auraM) return;
   const on = mode === 'fight' || mode === 'count' || mode === 'over';
-  auraM.hidden = !on || !kitOf(P);
+  auraM.hidden = auraM._hit.hidden = !on || !kitOf(P);
   if (!on) return;
+  const pill = auraM._pill || (auraM._pill = auraM.shadowRoot && auraM.shadowRoot.querySelector('.pill'));   // the tap area sits on the bar itself
+  if (pill) { const r = pill.getBoundingClientRect(), h = auraM._hit.style; h.left = (r.left - 8) + 'px'; h.top = (r.top - 10) + 'px'; h.width = (r.width + 16) + 'px'; h.height = (r.height + 20) + 'px'; }
+  auraM._hit.classList.toggle('ready', mode === 'fight' && P.ult >= 100);
   if (Math.abs((auraM._v ?? -1) - P.ult) > 0.4) { auraM._v = P.ult; auraM.value = P.ult; }
 }
 
@@ -6520,8 +6575,8 @@ const WCLASS = { shoma: 'hammer', studded: 'hammer', pipe: 'hammer', bat: 'hamme
 const weaponHeavy = f => (f.rig && WCLASS[f.rig.wpn]) || 'heavy';
 // running = on the ground, at most of full speed, still pushing the stick
 const running = f => f.onGround && Math.hypot(f.vel.x, f.vel.z) > SPEED * 0.7 && Math.hypot(f.ctrl.mx, f.ctrl.mz) > 0.5;
-function lightName(f) { const R = CLASSES && kitMove(f, 'rl'); if (R && f.onGround) return R; return f.chainT > 0 && f.chain === 1 ? 'jab2' : f.chainT > 0 && f.chain === 2 ? (kitMove(f, 'fin') || 'kick') : running(f) ? 'dashk' : 'jab1'; }
-function heavyName(f) { const R = CLASSES && kitMove(f, 'rh'); if (R && f.onGround) return R; return f.onGround ? (f.chainT > 0 && f.chain === 2 ? 'fin' : running(f) ? 'swing' : (kitMove(f, 'heavy') || weaponHeavy(f))) : 'spike'; }
+function lightName(f) { const R = CLASSES && kitMove(f, 'rl'); if (R && f.onGround) return R; return f.chainT > 0 && f.chain === 1 ? 'jab2' : f.chainT > 0 && f.chain === 2 ? (kitMove(f, 'fin') || 'kick') : 'jab1'; }   // (user, 1 Dec 2026: running, light and heavy are the normal hits; dashk / swing no longer used)
+function heavyName(f) { const R = CLASSES && kitMove(f, 'rh'); if (R && f.onGround) return R; return f.onGround ? (f.chainT > 0 && f.chain === 2 ? 'fin' : (kitMove(f, 'heavy') || weaponHeavy(f))) : 'spike'; }
 // a grab (hit or miss) can't be tried again for GRAB_CD seconds (user, 10 Nov 2026: grabbing and
 // throwing was too easy)
 const GRAB_CD = 5;
@@ -6634,6 +6689,8 @@ function applyHit(f, t, m, hp) {
   // (?kit: the fighting classes) what he deals, what the other takes, how far the other flies
   const cs = KIT_ON ? kitSt(f) : ONE_ST, ct = KIT_ON ? kitSt(t) : ONE_ST;
   t.dmg = Math.min(999, t.dmg + m.dmg * cs.dmg * ct.def * (m === SHOT_HIT ? cs.shot : 1));
+  // (user, 1 Dec 2026) the ultimate still fills with time, and a little faster for the one landing hits (not from an ultimate)
+  if (KIT_ON && kitOf(f) && f !== t && !m.ult && !ultArmor(f)) f.ult = Math.min(100, f.ult + (m.dmg || 0) * ULT_HIT);
   const kb = (m.kb + t.dmg * m.kbg) * ct.wt;
   t.vel.x = nx * kb; t.vel.z = nz * kb;
   if (m.up >= 0) t.vel.y = 2.5 + kb * m.up;
@@ -7085,8 +7142,8 @@ function aiThink(ai, foe, dt) {
   const tx = foe.pos.x, tz = chase ? foe.pos.z + (above ? (dA === 1 ? -0.6 : foeSide * 0.6) : 0) : clamp(foe.pos.z - pitDir * 1.0, deckLo(fk) + 0.4, deckHi(fk) - 0.4);
   const ddx = tx - ai.pos.x, ddz = tz - ai.pos.z, dd = Math.hypot(ddx, ddz);
   if (dd > 0.2) { c.mx = ddx / dd; c.mz = ddz / dd; } else { c.mx = c.mz = 0; }
-  // coming in at a run: now and then a running kick or swing instead of stopping first
-  if (dist > 1.5 && dist < 2.7 && !above && running(ai) && ai.state === 'idle' && Math.abs(foe.pos.y - ai.pos.y) < 0.8 && Math.random() < D.aggro * 0.3) {
+  // coming in at a run: now and then it hits straight out of the run (normal hits now, user 1 Dec 2026) instead of stopping first
+  if (dist > 0.8 && dist < 1.5 && !above && running(ai) && ai.state === 'idle' && Math.abs(foe.pos.y - ai.pos.y) < 0.8 && Math.random() < D.aggro * 0.3) {
     c.mx = dx / dist; c.mz = dz / dist; if (Math.random() < 0.6) c.light = true; else c.heavy = true; return;
   }
   if (Math.random() < 0.05 && !chase) c.jump = true;
@@ -7220,7 +7277,7 @@ function animate(f, dt) {
   fighterFx(f, dt);
   if (s === 'ko') { r.root.rotation.x += dt * 13; r.root.rotation.y = f.face; }
   // a dash dodge rolls the way it goes, whichever way the fighter was facing
-  else { r.root.rotation.x = 0; r.root.rotation.y = r.glb && s === 'dodge' && a.ry != null ? a.ry : f.face; }
+  else { r.root.rotation.order = 'YXZ'; r.root.rotation.x = f.flyPitch || 0; r.root.rotation.y = r.glb && s === 'dodge' && a.ry != null ? a.ry : f.face; }   // flyPitch: باز flying flat
   r.root.visible = !f.ultHide && !(f.inv > 0 && Math.floor(f.inv * 14) % 2 === 0) && !(f.lives <= 0 && s === 'ko' && f.koT > 1.4)
     // in the menu, never show the last fighter under the name of one that is still downloading
     && !(mode === 'menu' && f === P && GLB.ready && !charReady(sel.char));
@@ -7327,6 +7384,15 @@ document.querySelectorAll('.tb').forEach(b => {
 
 /* ---------------- HUD ---------------- */
 const hudCache = {};
+const cdEls = {};
+function cdShow(k, left, full) {   // a touch button's cooldown: --cd = the part still to wait, the number = whole seconds
+  const b = cdEls[k] || (cdEls[k] = document.querySelector('.tb[data-b="' + k + '"]')); if (!b) return;
+  const q = left > 0.05 ? Math.min(1, left / full) : 0, key = 'cd' + k, v = Math.round(q * 40);
+  if (hudCache[key] === v) return; hudCache[key] = v;
+  let o = b.querySelector('i.cdv'); if (!o) { o = document.createElement('i'); o.className = 'cdv'; b.appendChild(o); }
+  o.hidden = !q; o.style.setProperty('--cd', q.toFixed(3)); o.textContent = q ? Math.ceil(left) : '';
+  b.classList.toggle('cd', !!q);
+}
 function setText(node, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; node.textContent = v; } }
 function pctColor(d) {
   const t = clamp(d / 150, 0, 1);
@@ -7361,14 +7427,10 @@ function updateHUD() {
     gb.classList.toggle('broken', f.state === 'dizzy');
     if (hudCache[k + 'l'] !== f.lives) { hudCache[k + 'l'] = f.lives; renderLives(l, f.lives); f.hud.card.classList.toggle('out', f.lives <= 0); }
   }
-  // the grab button shows its countdown
-  const gcd = Math.ceil(P.grabCd);
-  if (hudCache.gcd !== gcd) { hudCache.gcd = gcd; const b = el.tGrab || (el.tGrab = document.querySelector('.tb[data-b="grab"]')); if (b) { (b.querySelector('span') || b).textContent = gcd ? AR(gcd) : 'مسك'; b.classList.toggle('cd', gcd > 0); } }
-  const scd = Math.ceil(P.shotCd);
+  // (touch buttons v3) a button cooling down: a dark sector for the part left and the seconds (grab, throw, dodge)
   const tn = TOSS_NAME[(P.rig && P.rig.toss) || 'sling'] || 'نبلة';
-  if (hudCache.scd !== scd || hudCache.tn !== tn) { hudCache.scd = scd; hudCache.tn = tn; const b = el.tShot || (el.tShot = document.querySelector('.tb[data-b="shot"]')); if (b) { b.textContent = scd ? AR(scd) : tn; b.classList.toggle('cd', scd > 0); } }
-  const dcd = P.dodgeCd > 0.05;
-  if (hudCache.dcd !== dcd) { hudCache.dcd = dcd; const b = el.tDodge || (el.tDodge = document.querySelector('.tb[data-b="dodge"]')); if (b) b.classList.toggle('cd', dcd); }
+  if (hudCache.tn !== tn) { hudCache.tn = tn; const b = el.tShot || (el.tShot = document.querySelector('.tb[data-b="shot"]')); if (b) b.querySelector('span').textContent = tn; }
+  cdShow('grab', P.grabCd, GRAB_CD); cdShow('shot', P.shotCd, typeof kitShotCd === 'function' ? kitShotCd(P) : SHOT_CD); cdShow('guard', P.dodgeCd, DODGE_CD);
   const s = Math.max(0, Math.ceil(matchT));
   setText(el.timer, 't', AR(Math.floor(s / 60)) + ':' + AR(s % 60).padStart(2, '0'));
 }
@@ -7499,7 +7561,7 @@ function startMatch() {
   SFX.init();
   savePrefs();
   const n = modeCount();
-  matchWinner = null; winTeam = -1;
+  matchWinner = null; winTeam = -1; for (const f of ALLF) { f.deadPose = f.deadPick = null; }
   ALLF.forEach(f => { f.net = null; f.wasNet = null; f.isCPU = f !== P; });
   if (NET.role === 'host') hostSeat(n);
   else fighters = ALLF.slice(0, n);
@@ -7616,6 +7678,7 @@ function toMenu() {
   if (TUT.on) { TUT.on = false; gmode = TUT.prevMode || gmode; $('#tut').hidden = true; $('#tutBig').hidden = true; el.hud.classList.remove('tutorial'); }
   if (NET.role) netLeave();
   setMap(false);
+  for (const f of ALLF) { f.deadPose = f.deadPick = null; }
   mode = 'menu';
   el.result.hidden = true; el.hud.hidden = true; el.touch.hidden = true; el.menu.hidden = false; el.warn.hidden = true;
   el.you.hidden = true;
@@ -7671,7 +7734,7 @@ transform:rotate(-2deg);box-shadow:7px 7px 0 #16110a;-webkit-backdrop-filter:non
 document.documentElement.dataset.auraTheme = 'dark'; document.documentElement.dataset.auraElement = 'solar';
 // every Aura Clash control we use is its own file (each carries the shared runtime; the first loaded sets window.AuraClash)
 function auraLoad(n) {
-  return auraLoad[n] || (auraLoad[n] = import(new URL('https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/js/aura-' + n + '.js', document.baseURI).href)
+  return auraLoad[n] || (auraLoad[n] = import(new URL('assets/js/aura-' + n + '.js', document.baseURI).href)
     .then(() => { if (window.AuraClash) window.AuraClash.muted = true; }).catch(e => { console.warn('aura ' + n, e); }));
 }
 auraLoad('button').then(auraGo);
@@ -7902,7 +7965,7 @@ let pickBuilt = false;
 function buildPick() {
   pickBuilt = true;
   $('#pkStage').insertAdjacentHTML('beforeend', CHARS.map((c, i) => { const k = cardOf(i), col = CARD_COL[k[0]] || CARD_COL.yel;
-    return `<button type="button" class="pcard" data-i="${i}" aria-label="${c.n}" style="--cbg:${col[0]};--cdeep:${col[1]}"><img loading="lazy" src="https://cdn.jsdelivr.net/gh/abdelrahmanelsayed252-blip/otman-helwan@ba61ba50daaa/assets/ui/chars/${c.id}-c.webp" alt=""><span class="pc-shade"></span><span class="pc-lock" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span><span class="pc-txt"><b>${c.n}</b><small>${k[1]} · ${k[2]}</small></span></button>`; }).join(''));
+    return `<button type="button" class="pcard" data-i="${i}" aria-label="${c.n}" style="--cbg:${col[0]};--cdeep:${col[1]}"><img loading="lazy" src="assets/ui/chars/${c.id}-c.webp" alt=""><span class="pc-shade"></span><span class="pc-lock" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span><span class="pc-txt"><b>${c.n}</b><small>${k[1]} · ${k[2]}</small></span></button>`; }).join(''));
 }
 function renderPick() {
   if (!pickBuilt) buildPick();
@@ -8430,6 +8493,7 @@ function tick(now) {
         // the winner turns to the camera and dances (the code-built fighter, which has no clip, hops instead)
         // the winner's dance: one of the two, picked when the match ends (danceNow)
         f.dance = winner && overT > 0.5 && !!(f.rig && f.rig.glb) ? danceNow : false;
+        f.deadPose = !winner && overT > 0.3 && !!(f.rig && f.rig.glb) ? (f.deadPick || (f.deadPick = Math.random() < 0.5 ? 'Dead' : 'Fall_Dead_from_Abdominal_Injury')) : null;
         if (f.dance) f.face = turnTo(f.face, 0, dt * 6);
         else if (winner && f.onGround && overT > 0.6 && Math.random() < 0.02) f.ctrl.jump = true;
         stepFighter(f, dt);
